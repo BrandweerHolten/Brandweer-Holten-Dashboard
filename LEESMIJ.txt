@@ -1,0 +1,97 @@
+BRANDWEER HOLTEN DASHBOARD - wat zit er in dit pakket
+
+Zet ALLE bestanden in de hoofdmap van je GitHub-repository, behalve de twee .yml bestanden:
+die gaan in de map  .github/workflows/
+
+  index.html          het dashboard (vervangt je oude)
+  update.py           haalt de alarmeringen op en deelt ze automatisch in (vervangt je oude)
+  data.json           alleen vervangen als je opnieuw wilt beginnen, anders laten staan
+  indeling.txt        nieuw, optioneel: je eigen correcties op de indeling
+  jaren.json          nieuw: de totalen van afgelopen jaren, wordt vanzelf gevuld
+  jaaroverzicht.py    nieuw: maakt de PDF
+  .github/workflows/update.yml          vervangt je oude
+  .github/workflows/jaaroverzicht.yml   nieuw
+
+SOORT UITRUK
+Klik op een categorie (Brand, Ongeval, ...) om te zien welke soorten daarin vallen.
+Uitrukken die je eerder alleen als categorie hebt ingevuld (startwaarden) staan onder
+"Niet nader gespecificeerd". Alles wat daarna binnenkomt wordt per soort bijgehouden.
+
+ZELFLEREND
+Een nieuwe soort (bijvoorbeeld "Woningbrand") wordt automatisch ingedeeld op zoekwoorden,
+op de indeling die al bekend is en op gelijkenis met bekende soorten. Het is dus geen AI en
+het kan er naast zitten. Corrigeren doe je in indeling.txt, bijvoorbeeld:
+    Waterlekkage = Leefmilieu
+Wat daar staat wint altijd. Bij de volgende run (max. 10 minuten) staat het goed.
+
+JAARWISSELING
+- Het dashboard begint zelf om 00:00 (Nederlandse tijd) op 1 januari weer op 0 en toont
+  daarbij "2026: 100 meldingen" als referentie, ook bij de drie auto's.
+- Op 31 december rond 23:59 en op 1 januari rond 00:15 maakt GitHub de PDF
+  in de map jaaroverzicht/ (Jaaroverzicht-2026.pdf) en legt de jaartotalen vast in jaren.json.
+  GitHub start geplande taken soms enkele minuten te laat, dus precies 23:59 is niet te garanderen.
+  De PDF bevat altijd alles tot en met 31 december 23:59:59 en wordt om 00:15 en 09:30 opnieuw gemaakt.
+- Wil je tussendoor een PDF? Repository > Actions > "Jaaroverzicht PDF" > Run workflow.
+  Dat geeft een tussenstand, zonder iets vast te leggen.
+- Let op: GitHub zet geplande taken stil als er 60 dagen niets in de repository gebeurt.
+  Met de updates elke 10 minuten gebeurt dat niet zolang er alarmeringen zijn.
+
+STARTWAARDEN
+Staan in data.json onder "startwaarden" en gelden alleen voor het jaar dat daar bij staat.
+In 2027 tellen ze dus niet meer mee en begint alles op 0.
+
+RECORDS, DAGDELEN EN VERGELIJKING MET VORIG JAAR
+- Gemiddelde en records: gemiddelden per week en maand, de drukste maand, de drukste dag en de langste periode zonder alarm.
+- Uitruktijd per dagdeel: nacht (0-6 u), ochtend (6-12), middag (12-18) en avond (18-24), een staafje per uur, en
+  doordeweeks tegenover weekend. Alles in Nederlandse tijd en per melding.
+- Vorig jaar: in de maandgrafiek verschijnt een gestippelde lijn zodra er een jaar eerder is.
+
+GEGEVENS UIT HET INCIDENTENOVERZICHT (BRANDWEERROOSTER)
+- data.json bevat nu elke alarmering van 2026 met de exacte datum en tijd en het type uitruk, overgenomen uit
+  de drie PDF's (t/m 16 december). De oude "startwaarden" zijn weggehaald: alle cijfers worden nu uit de
+  alarmeringen zelf berekend. Daardoor kloppen ook de drukste dag en de langste periode zonder alarm.
+- Het veld "bron_tot" zegt tot wanneer de gegevens uit de PDF komen. De feed voegt daarna alleen nieuwere alarmeringen toe.
+- Er tellen alleen alarmeringen mee waarbij 05-5231, 05-5241 of 05-5261 is gealarmeerd. Testmelding, oefening,
+  kazerne herbezetten en alarmen zonder deze voertuigen zijn niet meegeteld.
+
+UITRUKKEN BUITEN HOLTEN
+update.py haalt naast de feed van Holten ook de regiofeeds van Alarmeringen.nl op (Twente, IJsselland, Noord- en
+Oost-Gelderland). Daarin zit alles wat in die regio gealarmeerd wordt; alleen alarmeringen waarbij 05-5231, 05-5241
+of 05-5261 is gealarmeerd worden bewaard. Je kunt feeds toevoegen of weghalen bovenaan update.py bij EXTRA_FEEDS.
+
+
+FEESTDAGTHEMA'S (AUTOMATISCH)
+In de week voor elke feestdag (en op de feestdag zelf) krijgt de kop van het dashboard vanzelf een thema. Daarna verdwijnt het weer.
+  Sinterklaas (5 dec)         mijter op het logo, vallende pepernoten
+  Kerst (25 en 26 dec)        kerstmuts, lichtjes, sneeuw
+  Oud en nieuw (31 dec, 1 jan) vuurwerk op een nachtblauwe achtergrond
+  Pasen (zondag en maandag)   paasoren op het logo, vallende paaseieren
+  Koningsdag (27 apr)         oranje, vlaggetjes en confetti (26 apr als 27 apr op zondag valt)
+  Bevrijdingsdag (5 mei)      vlaggetjes en confetti; op 4 mei (Dodenherdenking) geen versiering
+  Hemelvaartsdag              blauwe lucht met wolken
+  Pinksteren (zondag en maandag) vonken
+Overlappen twee weken, dan wint de feestdag die het eerst komt. Er hoeft niets aangezet te worden.
+Voorbeeld bekijken: zet achter de internetadres ?thema=pasen (of kerst, oudnieuw, sint, koning, bevrijding, hemelvaart, pinksteren, uit)
+of ?datum=2027-04-20 om te zien wat er op een bepaalde dag getoond wordt.
+
+
+JAARKEUZE EN VERGELIJKEN
+Boven de blokken staan knoppen met de jaren waarvan gegevens zijn (nu 2026). Klik op een jaar om het hele dashboard voor dat jaar te zien.
+Met "Vergelijk met" kies je een tweede jaar. Dan verschijnt in de maandgrafiek een gestippelde lijn, staat onder de tegels het totaal van dat jaar,
+en staat in de balken bij dagdeel, voertuig en soort een streepje met het aandeel in het vergelijkingsjaar.
+Standaard wordt het vorige jaar gebruikt als dat er is.
+De balken zijn nu percentages: een volle balk is 100% van alle meldingen (bij de soorten en dagdelen komen de percentages samen precies op 100).
+
+GEGEVENS VAN EEN EERDER JAAR TOEVOEGEN
+- Per melding (aanbevolen): lever dezelfde soort incidentenoverzicht als van 2026. Dan kan alles vergeleken worden, ook dagdelen, soorten en voertuigen.
+- Alleen totalen: zet ze in jaren.json, bijvoorbeeld {"2025": {"meldingen": 90, "alarmeringen": 105, "05-5231": 60, "05-5241": 10, "05-5261": 35,
+  "perMaand": [8,7,9,...]}} (12 getallen). Dan werken de totalen, de maandlijn en de vergelijking met het totaal, maar niet de dagdelen en soorten.
+
+
+EXTRA VOERTUIGNUMMERS (BIJVOORBEELD EEN RESERVEVOERTUIG)
+Het script telt meldingen met 05-52.. (zoals 055231). Heeft een reservevoertuig een ander nummer van 6 cijfers, dan zet je dat in het bestand capcodes.txt
+(in de hoofdmap, naast data.json). Staat de reserve alleen tijdelijk bij jullie, geef dan ALTIJD een periode op, anders telt hij ook mee als hij elders uitrukt:
+   051234 = 05-5231 vanaf 15-12-2026 tot 20-01-2027
+Beide datums (dag-maand-jaar) tellen mee. Zonder 'tot' blijft de regel gelden tot je hem weghaalt; zonder 'vanaf' geldt hij tot de einddatum.
+Een melding telt dan mee als uitruk van het voertuig dat erachter staat. Het geldt voor nieuwe meldingen vanaf het moment dat het bestand er staat.
+Een regel die niet klopt wordt overgeslagen en geeft een waarschuwing in het Actions-logboek.

@@ -1,0 +1,9 @@
+# Extra voertuignummers (bijvoorbeeld een reservevoertuig).
+# Een regel per voertuig: <nummer van 6 cijfers uit de P2000-tekst> = <voertuig van Holten> vanaf <datum> tot <datum>
+# Gebruik ALTIJD een periode als het voertuig ook elders staat, anders telt het ook mee
+# als het uitrukt voor een andere kazerne. De datums zijn dag-maand-jaar en tellen beide mee.
+# Zonder 'tot' blijft het gelden tot je de regel weghaalt.
+#
+# Voorbeelden (haal het # weg om te gebruiken):
+# 051234 = 05-5231 vanaf 15-12-2026 tot 20-01-2027
+# 051235 = 05-5261 vanaf 01-02-2027
